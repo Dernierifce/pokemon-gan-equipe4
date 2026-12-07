@@ -1,8 +1,8 @@
-# Pokémon GAN — Equipe 4
+# Pokécreator — Equipe 4
 
-Dernier Bruno Teixeira — Modelos Generativos Profundos 2026 (PPGCC).
+Dernier Bruno Teixeira — Modelos Generativos Profundos 2026 (PPGCC/IFCE).
 
-GAN condicional, treinada do zero (sem redes pré-treinadas), que gera sprites inéditos de Pokémon
+**Pokécreator** é uma GAN condicional (cGAN), treinada do zero (sem redes pré-treinadas), que gera sprites inéditos de Pokémon
 condicionados a **tipos** (18, multi-hot) e **atributos** da PokeAPI (6 stats, altura e peso).
 Enunciado: `docs/Enunciado_Projeto.pdf`.
 
@@ -11,7 +11,7 @@ Enunciado: `docs/Enunciado_Projeto.pdf`.
 > e a pasta de entrega (`docs/`, `ENTREGA_Equipe4_Pokemon_GAN/`) ficam fora do repositório; os
 > sprites são baixados da PokeAPI pelo próprio notebook.
 
-## Estado atual (06/12/2026) — projeto concluído
+## Estado atual (07/12/2026) — projeto concluído
 
 - **Modelo final: D colorido 96×96 nativo, checkpoint EMA da época 800, seeds 44, 42 e 43.**
   Rodada oficial: `Resultados Pokemons/Equipe4_Pokemon_GAN_20261205_1126_rgb96_final`
@@ -25,7 +25,8 @@ Enunciado: `docs/Enunciado_Projeto.pdf`.
 - **O tipo age sobretudo na paleta**, pouco na forma. Ablações de 03–04/12 (tons de cinza com
   D/D_ac/D_ac_cut; lineart só água; silhueta e cinza com todos os tipos) foram piores: sem cor o tipo
   perde efeito; com um tipo só e traço fino o gerador colapsa.
-- **Relatório:** `docs/relatorio/relatorio.pdf` (37 páginas, IFCETeX2). **Apresentação:** `docs/apresentacao/` (5 slides, no modelo de tópicos pedido pelo professor em 07/12).
+- **Relatório:** `docs/relatorio/relatorio.pdf` (39 páginas, IFCETeX2). **Apresentação:** `docs/apresentacao/` (5 slides, no modelo de tópicos pedido pelo professor em 07/12: capa, modelo, treinamento, melhores e piores exemplos, principais achados).
+- **Código:** <https://github.com/Dernierifce/pokemon-gan-equipe4>.
 - **O que se entrega está todo em `ENTREGA_Equipe4_Pokemon_GAN/`**: relatório, os dois notebooks **executados** do Colab (treino e teste final, sem erros), apresentação `.pptx` e galeria do modelo final.
 - **Entrega: 08/12/2026.**
 
@@ -55,17 +56,13 @@ Projeto_Pokemon/
 ├── tests/                               testes sintéticos (sem GPU, sem rede)
 ├── docs/
 │   ├── relatorio/                       fonte LaTeX do relatório (modelo IFCETeX2) e o PDF compilado
-│   ├── apresentacao/                    fonte da apresentação (gerar_pptx.js, imagens) e o .pptx
-│   ├── AVALIACAO.md                     protocolo de avaliação
+│   ├── apresentacao/                    fonte da apresentação (fonte/gerar_pptx.js, imagens/) e o .pptx
 │   ├── CHECKLIST_ENTREGA.md             o que foi pedido × o que está feito
-│   ├── HISTORICO.md                     registro completo das decisões (23/11 a 06/12)
-│   ├── chat.md                          contexto resumido para continuar em outro chat
 │   ├── Enunciado_Projeto.pdf
 │   └── Manual_de_Normalização_...pdf    manual do IFCE usado no relatório
 └── arquivo/                             NÃO SE ENTREGA: material antigo, só para consulta
     ├── historico/                       notebook recebido (23/11), auditoria, áudio do professor
-    ├── backups/                         cópias de arquivos antes de cada mudança grande
-    └── docs_antigos/                    RELATORIO.md (rascunho de 23/11), análise de 30/11
+    └── backups/                         cópias de código e da apresentação de 14 slides
 ```
 
 **Regra:** edite só `src/` e `build_notebook.py`, depois rode `python build_notebook.py` (grava em `notebooks/`).
@@ -94,7 +91,7 @@ A cópia `final_rgb96` já vem com as seis primeiras linhas ligadas; a `teste_fi
 troque `SELECTED_CHECKPOINT` para `checkpoint_0100.pt` na mesma pasta: as saídas têm nome por checkpoint.
 
 Seções antigas (A/B/C, D1→D2→D, E_tipos, D_ac em 64, variantes P&B) continuam no notebook com
-`DATASET="rgb"` ou P&B; detalhes em `docs/HISTORICO.md` (fora do repositório).
+`DATASET="rgb"` ou P&B; os resultados delas estão no capítulo 6 do relatório.
 
 ## Pastas de resultados
 
@@ -129,8 +126,8 @@ cole em `RUN_FOLDER` o nome impresso pela primeira célula. O índice está em
   centralizada em 96×96 com deslocamento inteiro, sem reescala. Partição por família evolutiva,
   fixa: 719 treino / 147 validação / 159 teste (`PARTITION_V2`); o teste só é aberto no fim.
 - **Condição**: 18 tipos multi-hot + log1p e padronização (só no treino) de 6 stats, altura e peso → vetor de 26.
-- **Gerador**: z de 96 dimensões + condição → 6×6 → quatro blocos upsample+conv com BatchNorm condicional → 96×96 RGB. EMA dos pesos.
-- **Discriminador**: quatro convs com SpectralNorm (96→6), projeção da condição, hinge loss.
+- **Gerador**: z de 96 dimensões + condição → linear para 6×6×384 → três blocos (ampliação 2×, conv 3×3, BatchNorm condicional) até 48×48 → ampliação 2× e conv 3×3 → 96×96 RGB (tanh). EMA dos pesos. 2.611.779 parâmetros.
+- **Discriminador**: quatro convs 4×4 de passo 2 com SpectralNorm (96→6), soma espacial, projeção da condição, hinge loss. 1.561.681 parâmetros.
 - **D** (configuração principal): pooling por soma, projeção sem divisão por √dim, deslocamento ≤4 px
   com espelhamento, ruído σ=0,1 nos atributos durante o treino. **D_ac** = D + cabeça auxiliar de
   18 tipos treinada só com reais (AC-GAN).
@@ -141,8 +138,8 @@ cole em `RUN_FOLDER` o nome impresso pela primeira célula. O índice está em
 
 ## Checklist da entrega
 
-Item por item do enunciado (requisitos, critérios de avaliação, entregáveis, restrições),
-com plano até a entrega e perguntas em aberto: `docs/CHECKLIST_ENTREGA.md` (fora do repositório).
+Item por item do enunciado (requisitos, critérios de avaliação, entregáveis, restrições):
+`docs/CHECKLIST_ENTREGA.md` (fora do repositório).
 
 ## Desenvolvimento local
 
@@ -152,7 +149,12 @@ python -m unittest discover -s tests      # 33 testes sintéticos, CPU, sem rede
 python build_notebook.py                  # regenera os notebooks a partir de src/
 python src/pokemon_native96.py collect --root data   # baixa o dataset 96 localmente (opcional)
 cd docs/relatorio && tectonic relatorio.tex   # PDF (Tectonic 0.17 em %LOCALAPPDATA%\Programs\tectonic; ou pdflatex+bibtex)
+NODE_PATH=<pasta>/node_modules node docs/apresentacao/fonte/gerar_pptx.js   # .pptx (npm install pptxgenjs jszip)
 ```
+
+Depois de recompilar, copie o PDF e o `.pptx` para `ENTREGA_Equipe4_Pokemon_GAN/` (as cópias não se atualizam sozinhas).
+O gerador da apresentação lê as imagens de `docs/apresentacao/imagens/` (recortes da galeria do modelo final e
+da avaliação às cegas, com as notas em `cegas_D.json`).
 
 Os testes cobrem A/B/C/D/D_ac/E, 64 e 96, máscara de atributos, retomada, avaliação, classificador
 sem acesso ao teste, sincronia do notebook e a partição oficial. Não medem qualidade de imagem.
