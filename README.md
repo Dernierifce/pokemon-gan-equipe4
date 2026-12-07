@@ -55,7 +55,7 @@ Projeto_Pokemon/
 ├── tests/                               testes sintéticos (sem GPU, sem rede)
 ├── docs/
 │   ├── relatorio/                       fonte LaTeX do relatório (modelo IFCETeX2) e o PDF compilado
-│   ├── apresentacao/                    fonte da apresentação (slides web, gerar_pptx.js, imagens) e o .pptx
+│   ├── apresentacao/                    fonte da apresentação (gerar_pptx.js, imagens) e o .pptx
 │   ├── AVALIACAO.md                     protocolo de avaliação
 │   ├── CHECKLIST_ENTREGA.md             o que foi pedido × o que está feito
 │   ├── HISTORICO.md                     registro completo das decisões (23/11 a 06/12)
