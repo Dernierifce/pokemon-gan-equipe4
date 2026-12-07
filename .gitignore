@@ -1,0 +1,18 @@
+# Repositório público só com o código (pedido do professor, 07/12/2026).
+# Tudo fica de fora, exceto o que está liberado abaixo.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/build_notebook.py
+!/src/
+!/tests/
+!/notebooks/
+
+# gerados localmente
+__pycache__/
+*.pyc
+data/
+outputs/
+outputs_v2*/
+.ipynb_checkpoints/
